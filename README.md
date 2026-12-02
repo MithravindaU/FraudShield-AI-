@@ -70,13 +70,14 @@ The dataset is loaded from Google Drive in the Colab notebook. Download it separ
 1. **Data loading:** Load the dataset from Google Drive using Pandas.
 2. **Exploratory data analysis:** Examine the dataset, class distribution, transaction amounts, and transaction times.
 3. **Data quality checks:** Inspect missing values and identify duplicate rows.
-4. **Feature preparation:** Separate the input features from the `Class` target variable and scale `Time` and `Amount`.
+4. **Feature preparation:** Separate the input features from the `Class` target variable.
 5. **Train-test split:** Use an 80:20 split with stratification to preserve the class proportions.
-6. **Baseline training:** Train a Random Forest classifier on the original training data.
-7. **Class imbalance handling:** Apply SMOTE to the training data only.
-8. **Resampled model training:** Train a second Random Forest classifier on the resampled training set.
-9. **Model evaluation:** Compare classification reports, confusion matrices, ROC-AUC, and other metrics.
-10. **Visualization:** Generate ROC curves, model comparison plots, class distribution plots, and feature importance charts.
+6. **Leakage-safe scaling:** Fit `StandardScaler` on the training data's `Time` and `Amount` columns only, then transform both training and test data using that fitted scaler.
+7. **Baseline training:** Train a Random Forest classifier on the original training data.
+8. **Class imbalance handling:** Apply SMOTE to the scaled training data only.
+9. **Resampled model training:** Train a second Random Forest classifier on the resampled training set.
+10. **Model evaluation:** Compare classification reports, confusion matrices, ROC-AUC, and other metrics.
+11. **Visualization:** Generate ROC curves, model comparison plots, class distribution plots, and feature importance charts.
 
 ### Workflow Diagram
 
@@ -128,7 +129,7 @@ The test set remains unchanged for both evaluations.
 
 ## 📊 Results
 
-The following results were reported by the current notebook before the preprocessing pipeline was corrected for data leakage. They are included to document the existing experiment and **should be regenerated before being treated as final results**.
+The notebook's preprocessing has now been corrected: the train-test split happens before scaling, the scaler is fitted only on the training data, and the test set is transformed without refitting. The earlier metrics below came from the old leakage-affected pipeline and are retained only as historical results. **They are not valid final results. The notebook must be rerun with the dataset to produce updated metrics and plots.**
 
 | Evaluation Metric | Random Forest | Random Forest + SMOTE |
 |---|---:|---:|
@@ -164,7 +165,7 @@ The following results were reported by the current notebook before the preproces
 - Precision and F1-score decreased after SMOTE, while ROC-AUC increased.
 - These results illustrate that improving fraud detection requires balancing missed fraud against unnecessary alerts.
 
-**Important:** The notebook scales `Time` and `Amount` before splitting the dataset, allowing information from the test set to influence preprocessing. Fit the scaler on training data only, transform the test data separately, rerun the experiment, and replace these reported metrics with the corrected results before drawing final conclusions.
+**Current status:** The notebook code now uses leakage-safe scaling. The historical results above have not yet been regenerated. Run the updated notebook from the beginning and replace the historical table and confusion matrices with the new outputs before treating the comparison as complete.
 
 ## 📈 Visualizations
 
@@ -217,14 +218,14 @@ The Google Colab-specific `drive.mount()` code is only needed when accessing the
 
 - The dataset contains anonymized features, limiting direct interpretation of individual variables.
 - SMOTE does not guarantee better performance for every fraud detection problem.
-- The current notebook requires a preprocessing correction to prevent data leakage.
+- Updated preprocessing avoids fitting the scaler on the held-out test set; final metrics still need to be regenerated.
 - The experiment evaluates a single train-test split and does not establish performance on future transactions.
 - Default classification thresholds may not be optimal for real-world fraud detection.
 - The model is an educational prototype and has not been validated for live banking transactions.
 
 ## 🔮 Future Improvements
 
-- Correct the preprocessing pipeline and regenerate all evaluation results.
+- Rerun the corrected preprocessing pipeline and regenerate all evaluation results.
 - Add a Precision-Recall curve and Average Precision score.
 - Compare additional classifiers, such as Logistic Regression and Gradient Boosting.
 - Tune the classification threshold using validation data.
